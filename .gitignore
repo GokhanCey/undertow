@@ -1,0 +1,28 @@
+# Secrets and keys
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+mnemonic*
+seed*
+*.txt
+
+# Dependencies and builds
+node_modules/
+dist/
+build/
+out/
+target/
+artifacts/
+cache/
+.next/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Claude Code local settings
+.claude/settings.local.json
