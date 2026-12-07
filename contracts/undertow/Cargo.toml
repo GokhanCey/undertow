@@ -1,0 +1,36 @@
+[package]
+name = "undertow"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.78"
+description = "Undertow: verified pay-later deals on ME Network (CosmWasm, ME Hub)"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[features]
+library = []
+
+[dependencies]
+cosmwasm-std = { version = "1.5", features = ["stargate"] }
+cosmwasm-schema = "1.5"
+cw-storage-plus = "1.2"
+serde = { version = "1.0.197", default-features = false, features = ["derive"] }
+thiserror = "1.0.58"
+
+[dev-dependencies]
+cw-multi-test = "=0.20.1"
+anyhow = "1"
+
+[profile.release]
+opt-level = "z"
+debug = false
+rpath = false
+lto = true
+debug-assertions = false
+codegen-units = 1
+panic = "abort"
+incremental = false
+overflow-checks = true
+strip = true
