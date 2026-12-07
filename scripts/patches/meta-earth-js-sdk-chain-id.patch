@@ -1,0 +1,13 @@
+diff --git a/src/me-client-utils/index.ts b/src/me-client-utils/index.ts
+index d23caa1..6600341 100644
+--- a/src/me-client-utils/index.ts
++++ b/src/me-client-utils/index.ts
+@@ -66,7 +66,7 @@ export const getSignData: (
+       const signerData = {
+         accountNumber: account.account_number,
+         sequence: account.sequence,
+-        chainId: chainId || chainIdName,
++        chainId: chainId || (globalThis as any).ME_CHAIN_ID || chainIdName,
+       }
+ 
+       if (isEthSecp256k1DirectSigner(signer)) {

@@ -1,0 +1,8 @@
+{
+  "name": "undertow-scripts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "meta-earth-js-sdk": "file:vendor/meta-earth-js-sdk"
+  }
+}

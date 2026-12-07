@@ -1,0 +1,649 @@
+[
+  {
+    "at": "2026-12-07T09:37:41.311Z",
+    "label": "create 0.10 MEC deal, 15% deposit",
+    "signer": "buyer",
+    "msg": {
+      "create_deal": {
+        "payee": "me105grjruftusdq2fds56xuwdafc4lqlt69h0a8h",
+        "amount": "10000000",
+        "maturity": 1796636494
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "1500000"
+      }
+    ],
+    "expect": "success",
+    "ok": true,
+    "hash": "BC28A45C4342075F8DBAFD5A74490EA74997C0698B23C5E149BC90F53ADD4C93",
+    "height": "5718300",
+    "gas_used": "260876",
+    "attrs": {
+      "_contract_address": "me15qav6wgm79kg2sdpqr3gtuxu7hhnnehjg28al5cpjlgvmujf7l2sn0pnup",
+      "action": "create_deal",
+      "deal_id": "1",
+      "new_state": "proposed"
+    }
+  },
+  {
+    "at": "2026-12-07T09:37:46.001Z",
+    "label": "seller accepts",
+    "signer": "seller",
+    "msg": {
+      "accept_deal": {
+        "id": 1
+      }
+    },
+    "funds": [],
+    "expect": "success",
+    "ok": true,
+    "hash": "B6AAD46A568DDDAD4315CD59B9DF481EFC18BED4117EEB1C14E88530A98FC4C4",
+    "height": "5718301",
+    "gas_used": "225876",
+    "attrs": {
+      "_contract_address": "me15qav6wgm79kg2sdpqr3gtuxu7hhnnehjg28al5cpjlgvmujf7l2sn0pnup",
+      "action": "accept_deal",
+      "deal_id": "1",
+      "new_state": "active"
+    }
+  },
+  {
+    "at": "2026-12-07T09:37:49.510Z",
+    "label": "buyer pays in full",
+    "signer": "buyer",
+    "msg": {
+      "pay_deal": {
+        "id": 1
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "10000000"
+      }
+    ],
+    "expect": "success",
+    "ok": true,
+    "hash": "1A6ADE1D239C06B1B5CB26140A11DED4704CB02F4627DFC3548A1548B0993648",
+    "height": "5718302",
+    "gas_used": "265702",
+    "attrs": {
+      "_contract_address": "me15qav6wgm79kg2sdpqr3gtuxu7hhnnehjg28al5cpjlgvmujf7l2sn0pnup",
+      "action": "pay_deal",
+      "deal_id": "1",
+      "new_state": "paid"
+    }
+  },
+  {
+    "at": "2026-12-07T09:37:57.389Z",
+    "label": "wallet without ME ID cannot create",
+    "signer": "outsider",
+    "msg": {
+      "create_deal": {
+        "payee": "me105grjruftusdq2fds56xuwdafc4lqlt69h0a8h",
+        "amount": "10000000",
+        "maturity": 1796636516
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "1500000"
+      }
+    ],
+    "expect": "failure",
+    "ok": false,
+    "error": "outsider wallet has no on-chain account yet (never funded), so it cannot sign"
+  },
+  {
+    "at": "2026-12-07T09:38:05.571Z",
+    "label": "create first deal (8.5M of 15M limit)",
+    "signer": "buyer",
+    "msg": {
+      "create_deal": {
+        "payee": "me105grjruftusdq2fds56xuwdafc4lqlt69h0a8h",
+        "amount": "10000000",
+        "maturity": 1796636519
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "1500000"
+      }
+    ],
+    "expect": "success",
+    "ok": true,
+    "hash": "251912D8885DE9BB1B4A3D69D8EF6D2D52D7BD08E8D1632A15ABCC727F2A7F2E",
+    "height": "5718305",
+    "gas_used": "260967",
+    "attrs": {
+      "_contract_address": "me15qav6wgm79kg2sdpqr3gtuxu7hhnnehjg28al5cpjlgvmujf7l2sn0pnup",
+      "action": "create_deal",
+      "deal_id": "2",
+      "new_state": "proposed"
+    }
+  },
+  {
+    "at": "2026-12-07T09:38:15.696Z",
+    "label": "seller rejects; deposit refunded",
+    "signer": "seller",
+    "msg": {
+      "reject_deal": {
+        "id": 2
+      }
+    },
+    "funds": [],
+    "expect": "success",
+    "ok": true,
+    "hash": "1B629DFB6E8F13694ADA6A0847C2179B1E199C7B04226DDFAE13186BBCF5BD42",
+    "height": "5718307",
+    "gas_used": "229239",
+    "attrs": {
+      "_contract_address": "me15qav6wgm79kg2sdpqr3gtuxu7hhnnehjg28al5cpjlgvmujf7l2sn0pnup",
+      "action": "reject_deal",
+      "deal_id": "2",
+      "new_state": "rejected"
+    }
+  },
+  {
+    "at": "2026-12-07T09:38:24.211Z",
+    "label": "create deal that will default",
+    "signer": "buyer",
+    "msg": {
+      "create_deal": {
+        "payee": "me105grjruftusdq2fds56xuwdafc4lqlt69h0a8h",
+        "amount": "10000000",
+        "maturity": 1796636497
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "1500000"
+      }
+    ],
+    "expect": "success",
+    "ok": true,
+    "hash": "DD43D1CCAE346BA112885F4E69F9F4F83461C12D2C09ED65D0FBBEAAB4810E2E",
+    "height": "5718309",
+    "gas_used": "260967",
+    "attrs": {
+      "_contract_address": "me15qav6wgm79kg2sdpqr3gtuxu7hhnnehjg28al5cpjlgvmujf7l2sn0pnup",
+      "action": "create_deal",
+      "deal_id": "3",
+      "new_state": "proposed"
+    }
+  },
+  {
+    "at": "2026-12-07T09:38:28.885Z",
+    "label": "seller accepts",
+    "signer": "seller",
+    "msg": {
+      "accept_deal": {
+        "id": 3
+      }
+    },
+    "funds": [],
+    "expect": "success",
+    "ok": true,
+    "hash": "02D4E7DBE4B009E239B87C44D94F9A26BA4A3178100CB743D2F3D2AAD7411A55",
+    "height": "5718310",
+    "gas_used": "215857",
+    "attrs": {
+      "_contract_address": "me15qav6wgm79kg2sdpqr3gtuxu7hhnnehjg28al5cpjlgvmujf7l2sn0pnup",
+      "action": "accept_deal",
+      "deal_id": "3",
+      "new_state": "active"
+    }
+  },
+  {
+    "at": "2026-12-07T09:38:46.143Z",
+    "label": "wallet without ME ID cannot create",
+    "signer": "outsider",
+    "msg": {
+      "create_deal": {
+        "payee": "me105grjruftusdq2fds56xuwdafc4lqlt69h0a8h",
+        "amount": "10000000",
+        "maturity": 1796636565
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "1500000"
+      }
+    ],
+    "expect": "failure",
+    "ok": false,
+    "error": "outsider wallet has no on-chain account yet (never funded), so it cannot sign"
+  },
+  {
+    "at": "2026-12-07T09:38:46.935Z",
+    "label": "cannot deal with a wallet without ME ID",
+    "signer": "buyer",
+    "msg": {
+      "create_deal": {
+        "payee": "me1t6ylxq6scm87szdnpp9wc294n0aqewsfp7j3am",
+        "amount": "10000000",
+        "maturity": 1796636566
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "1500000"
+      }
+    ],
+    "expect": "failure",
+    "ok": false,
+    "error": "payee has no verified ME ID: chain: codespace: did, code: 111: execute wasm contract failed"
+  },
+  {
+    "at": "2026-12-07T09:38:47.455Z",
+    "label": "cannot deal with yourself",
+    "signer": "buyer",
+    "msg": {
+      "create_deal": {
+        "payee": "me1ttwy9gruu8jhf53vp27wwh0ymxl0hxm7vpjmkv",
+        "amount": "10000000",
+        "maturity": 1796636566
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "1500000"
+      }
+    ],
+    "expect": "failure",
+    "ok": false,
+    "error": "payer and payee must be different people: execute wasm contract failed"
+  },
+  {
+    "at": "2026-12-07T09:38:47.972Z",
+    "label": "wrong deposit amount rejected",
+    "signer": "buyer",
+    "msg": {
+      "create_deal": {
+        "payee": "me105grjruftusdq2fds56xuwdafc4lqlt69h0a8h",
+        "amount": "10000000",
+        "maturity": 1796636567
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "1000000"
+      }
+    ],
+    "expect": "failure",
+    "ok": false,
+    "error": "send exactly 1500000 umec with this message (got 1000000umec): execute wasm contract failed"
+  },
+  {
+    "at": "2026-12-07T09:38:48.496Z",
+    "label": "per-ME ID limit blocks a new deal while deal 3 is open (8.5M + 8.5M > 15M)",
+    "signer": "buyer",
+    "msg": {
+      "create_deal": {
+        "payee": "me105grjruftusdq2fds56xuwdafc4lqlt69h0a8h",
+        "amount": "10000000",
+        "maturity": 1796636567
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "1500000"
+      }
+    ],
+    "expect": "failure",
+    "ok": false,
+    "error": "this would take the payer's open and defaulted debt to 17000000, over the limit of 15000000: execute wasm contract failed"
+  },
+  {
+    "at": "2026-12-07T09:40:23.206Z",
+    "label": "create_deal outsider -> seller",
+    "signer": "outsider",
+    "msg": {
+      "create_deal": {
+        "payee": "me105grjruftusdq2fds56xuwdafc4lqlt69h0a8h",
+        "amount": "10000000",
+        "maturity": 1796636662,
+        "deposit_bps": 1500,
+        "memo_hash": null
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "1500000"
+      }
+    ],
+    "expect": "success",
+    "source": "testbench",
+    "ok": false,
+    "error": "payer has no verified ME ID: chain: codespace: did, code: 111: execute wasm contract failed"
+  },
+  {
+    "at": "2026-12-07T09:43:45.244Z",
+    "label": "late payment after cutoff rejected",
+    "signer": "buyer",
+    "msg": {
+      "pay_deal": {
+        "id": 3
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "10000000"
+      }
+    ],
+    "expect": "failure",
+    "ok": false,
+    "error": "too late: deadline was 1796636617: execute wasm contract failed"
+  },
+  {
+    "at": "2026-12-07T09:43:49.330Z",
+    "label": "seller claims deposit",
+    "signer": "seller",
+    "msg": {
+      "claim_deposit": {
+        "id": 3
+      }
+    },
+    "funds": [],
+    "expect": "success",
+    "ok": true,
+    "hash": "1CA942F397E7B7EFC0FE2FBB8957B31F9E18C7E1472524A087D447DB18D3A7D4",
+    "height": "5718375",
+    "gas_used": "236329",
+    "attrs": {
+      "_contract_address": "me15qav6wgm79kg2sdpqr3gtuxu7hhnnehjg28al5cpjlgvmujf7l2sn0pnup",
+      "action": "claim_deposit",
+      "deal_id": "3",
+      "new_state": "defaulted"
+    }
+  },
+  {
+    "at": "2026-12-07T09:43:54.304Z",
+    "label": "buyer settles the unpaid remainder",
+    "signer": "buyer",
+    "msg": {
+      "settle_default": {
+        "id": 3
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "8500000"
+      }
+    ],
+    "expect": "success",
+    "ok": true,
+    "hash": "286AA2EB21FB6E62DB0700B154485CF498A49F8E177317BE1F444797610B7E26",
+    "height": "5718376",
+    "gas_used": "254238",
+    "attrs": {
+      "_contract_address": "me15qav6wgm79kg2sdpqr3gtuxu7hhnnehjg28al5cpjlgvmujf7l2sn0pnup",
+      "action": "settle_default",
+      "deal_id": "3",
+      "new_state": "settled"
+    }
+  },
+  {
+    "at": "2026-12-07T09:44:05.387Z",
+    "label": "wallet without ME ID cannot create",
+    "signer": "outsider",
+    "msg": {
+      "create_deal": {
+        "payee": "me105grjruftusdq2fds56xuwdafc4lqlt69h0a8h",
+        "amount": "10000000",
+        "maturity": 1796636884
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "1500000"
+      }
+    ],
+    "expect": "failure",
+    "ok": false,
+    "error": "payer has no verified ME ID: chain: codespace: did, code: 111: execute wasm contract failed"
+  },
+  {
+    "at": "2026-12-07T09:44:05.930Z",
+    "label": "cannot deal with a wallet without ME ID",
+    "signer": "buyer",
+    "msg": {
+      "create_deal": {
+        "payee": "me1t6ylxq6scm87szdnpp9wc294n0aqewsfp7j3am",
+        "amount": "10000000",
+        "maturity": 1796636885
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "1500000"
+      }
+    ],
+    "expect": "failure",
+    "ok": false,
+    "error": "payee has no verified ME ID: chain: codespace: did, code: 111: execute wasm contract failed"
+  },
+  {
+    "at": "2026-12-07T09:44:06.457Z",
+    "label": "cannot deal with yourself",
+    "signer": "buyer",
+    "msg": {
+      "create_deal": {
+        "payee": "me1ttwy9gruu8jhf53vp27wwh0ymxl0hxm7vpjmkv",
+        "amount": "10000000",
+        "maturity": 1796636885
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "1500000"
+      }
+    ],
+    "expect": "failure",
+    "ok": false,
+    "error": "payer and payee must be different people: execute wasm contract failed"
+  },
+  {
+    "at": "2026-12-07T09:44:06.989Z",
+    "label": "wrong deposit amount rejected",
+    "signer": "buyer",
+    "msg": {
+      "create_deal": {
+        "payee": "me105grjruftusdq2fds56xuwdafc4lqlt69h0a8h",
+        "amount": "10000000",
+        "maturity": 1796636886
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "1000000"
+      }
+    ],
+    "expect": "failure",
+    "ok": false,
+    "error": "send exactly 1500000 umec with this message (got 1000000umec): execute wasm contract failed"
+  },
+  {
+    "at": "2026-12-07T09:44:13.288Z",
+    "label": "create first deal (8.5M of 15M limit)",
+    "signer": "buyer",
+    "msg": {
+      "create_deal": {
+        "payee": "me105grjruftusdq2fds56xuwdafc4lqlt69h0a8h",
+        "amount": "10000000",
+        "maturity": 1796636886
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "1500000"
+      }
+    ],
+    "expect": "success",
+    "ok": true,
+    "hash": "93812B79C33170239139FA272172F314C1DE1D1C10DD9B9734A207F3D58FDCD1",
+    "height": "5718380",
+    "gas_used": "260967",
+    "attrs": {
+      "_contract_address": "me15qav6wgm79kg2sdpqr3gtuxu7hhnnehjg28al5cpjlgvmujf7l2sn0pnup",
+      "action": "create_deal",
+      "deal_id": "4",
+      "new_state": "proposed"
+    }
+  },
+  {
+    "at": "2026-12-07T09:44:15.004Z",
+    "label": "second deal over the per-ME ID limit rejected",
+    "signer": "buyer",
+    "msg": {
+      "create_deal": {
+        "payee": "me105grjruftusdq2fds56xuwdafc4lqlt69h0a8h",
+        "amount": "10000000",
+        "maturity": 1796636893
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "1500000"
+      }
+    ],
+    "expect": "failure",
+    "ok": false,
+    "error": "this would take the payer's open and defaulted debt to 17000000, over the limit of 15000000: execute wasm contract failed"
+  },
+  {
+    "at": "2026-12-07T09:44:15.521Z",
+    "label": "only the seller can accept",
+    "signer": "buyer",
+    "msg": {
+      "accept_deal": {
+        "id": 4
+      }
+    },
+    "funds": [],
+    "expect": "failure",
+    "ok": false,
+    "error": "only the payee of this deal can do this: execute wasm contract failed"
+  },
+  {
+    "at": "2026-12-07T09:44:19.035Z",
+    "label": "seller rejects; deposit refunded",
+    "signer": "seller",
+    "msg": {
+      "reject_deal": {
+        "id": 4
+      }
+    },
+    "funds": [],
+    "expect": "success",
+    "ok": true,
+    "hash": "D8AC3B376F90F4EAD32AD57EDB7842BB86FCB1FA24CE1ABCC3EEFC16A4B09C79",
+    "height": "5718381",
+    "gas_used": "229239",
+    "attrs": {
+      "_contract_address": "me15qav6wgm79kg2sdpqr3gtuxu7hhnnehjg28al5cpjlgvmujf7l2sn0pnup",
+      "action": "reject_deal",
+      "deal_id": "4",
+      "new_state": "rejected"
+    }
+  },
+  {
+    "at": "2026-12-07T09:44:27.688Z",
+    "label": "create deal the seller never answers",
+    "signer": "buyer",
+    "msg": {
+      "create_deal": {
+        "payee": "me105grjruftusdq2fds56xuwdafc4lqlt69h0a8h",
+        "amount": "5000000",
+        "maturity": 1796636900
+      }
+    },
+    "funds": [
+      {
+        "denom": "umec",
+        "amount": "750000"
+      }
+    ],
+    "expect": "success",
+    "ok": true,
+    "hash": "5C28E4A7FCC76C2D14BB051395588613852441FC422AA70CCCA49669C1B39F37",
+    "height": "5718383",
+    "gas_used": "260676",
+    "attrs": {
+      "_contract_address": "me15qav6wgm79kg2sdpqr3gtuxu7hhnnehjg28al5cpjlgvmujf7l2sn0pnup",
+      "action": "create_deal",
+      "deal_id": "5",
+      "new_state": "proposed"
+    }
+  },
+  {
+    "at": "2026-12-07T09:44:29.433Z",
+    "label": "cancel before the accept window ends rejected",
+    "signer": "outsider",
+    "msg": {
+      "cancel_expired": {
+        "id": 5
+      }
+    },
+    "funds": [],
+    "expect": "failure",
+    "ok": false,
+    "error": "too early: allowed after 1796636783: execute wasm contract failed"
+  },
+  {
+    "at": "2026-12-07T09:46:34.056Z",
+    "label": "seller accepting after the window rejected",
+    "signer": "seller",
+    "msg": {
+      "accept_deal": {
+        "id": 5
+      }
+    },
+    "funds": [],
+    "expect": "failure",
+    "ok": false,
+    "error": "too late: deadline was 1796636783: execute wasm contract failed"
+  },
+  {
+    "at": "2026-12-07T09:46:40.324Z",
+    "label": "anyone cancels the expired deal; deposit back to buyer",
+    "signer": "outsider",
+    "msg": {
+      "cancel_expired": {
+        "id": 5
+      }
+    },
+    "funds": [],
+    "expect": "success",
+    "ok": true,
+    "hash": "3E4CC7F72614F74BE538527133C8A906F5DA5E595F9369A4910366C10145F25C",
+    "height": "5718410",
+    "gas_used": "237087",
+    "attrs": {
+      "_contract_address": "me15qav6wgm79kg2sdpqr3gtuxu7hhnnehjg28al5cpjlgvmujf7l2sn0pnup",
+      "action": "cancel_expired",
+      "deal_id": "5",
+      "new_state": "cancelled"
+    }
+  }
+]

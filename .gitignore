@@ -23,3 +23,9 @@ cache/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Local test wallets and evidence drafts
+.secrets/
+
+# Vendored SDK build
+scripts/vendor/

@@ -1,0 +1,203 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Undertow test bench</title>
+<style>
+  body { font-family: monospace; margin: 16px; max-width: 1000px; }
+  input, select { font-family: monospace; padding: 3px; }
+  input.wide { width: 100%; box-sizing: border-box; }
+  button { margin: 3px 3px 3px 0; }
+  pre { background: #f2f2f2; padding: 8px; white-space: pre-wrap; word-break: break-all; max-height: 420px; overflow: auto; }
+  fieldset { margin-bottom: 12px; }
+  table { border-collapse: collapse; width: 100%; font-size: 12px; }
+  td, th { border: 1px solid #ccc; padding: 3px; text-align: left; vertical-align: top; word-break: break-all; }
+  .ok { color: green; } .bad { color: #b00; } .muted { color: #777; }
+</style>
+</head>
+<body>
+<h2>Undertow test bench (ME Hub testnet)</h2>
+<p class="muted">Plain page for exercising every contract function. Transactions are signed by the local server with the test wallets; keys never reach this page.</p>
+
+<fieldset>
+  <legend>Deployment</legend>
+  <div id="info">loading...</div>
+</fieldset>
+
+<fieldset>
+  <legend>Signer</legend>
+  <select id="signer"><option>buyer</option><option>seller</option><option>outsider</option></select>
+  <span class="muted">used for every transaction below</span>
+</fieldset>
+
+<fieldset>
+  <legend>1. Identity (query)</legend>
+  <button onclick="whoAmI('buyer')">WhoAmI buyer</button>
+  <button onclick="whoAmI('seller')">WhoAmI seller</button>
+  <button onclick="whoAmI('outsider')">WhoAmI outsider</button>
+</fieldset>
+
+<fieldset>
+  <legend>2. CreateDeal</legend>
+  payee <select id="payee"><option>seller</option><option>buyer</option><option>outsider</option></select>
+  amount (umec) <input id="amount" value="10000000" size="10">
+  deposit bps <input id="bps" value="1500" size="5">
+  maturity in <input id="matIn" value="240" size="6"> s
+  memo hash <input id="memo" value="" size="14">
+  <br>deposit to attach (umec) <input id="depFunds" size="10"> <span class="muted">auto = ceil(amount x bps / 10000); edit to test wrong funds</span>
+  <br><button onclick="createDeal()">CreateDeal</button>
+</fieldset>
+
+<fieldset>
+  <legend>3. Deal actions</legend>
+  deal id <input id="dealId" size="5"> <button onclick="showDeal()">load deal</button>
+  funds override (umec) <input id="fundsOverride" size="10" placeholder="auto">
+  <br>
+  <button onclick="act('accept_deal')">AcceptDeal</button>
+  <button onclick="act('reject_deal')">RejectDeal</button>
+  <button onclick="act('cancel_expired')">CancelExpired</button>
+  <button onclick="act('pay_deal')">PayDeal (attach amount)</button>
+  <button onclick="act('claim_deposit')">ClaimDeposit</button>
+  <button onclick="act('settle_default')">SettleDefault (attach unsecured)</button>
+  <div id="dealView" class="muted"></div>
+</fieldset>
+
+<fieldset>
+  <legend>4. Queries</legend>
+  <button onclick="q({ config: {} })">Config</button>
+  <button onclick="q({ recent_deals: { limit: 10 } })">RecentDeals</button>
+  DID <input id="did" size="16">
+  <button onclick="q({ deals_by_did: { did: $('did').value.trim() } })">DealsByDid</button>
+  <button onclick="q({ exposure: { did: $('did').value.trim() } })">Exposure</button>
+  <button onclick="q({ stats: { did: $('did').value.trim() } })">Stats</button>
+</fieldset>
+
+<p id="summary"></p>
+
+<h3>Run records <button onclick="loadRuns()">refresh</button> <button onclick="downloadRuns()">download JSON</button></h3>
+<table id="runs"></table>
+
+<h3>Raw log <button onclick="$('log').textContent=''">clear</button></h3>
+<pre id="log"></pre>
+
+<script>
+const $ = (id) => document.getElementById(id)
+let INFO = null
+const contract = () => INFO.deployment.contract
+
+function log(title, obj) {
+  const line = `[${new Date().toISOString()}] ${title}\n${typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2)}\n\n`
+  $('log').textContent = line + $('log').textContent
+}
+function say(html) { $('summary').innerHTML = html }
+
+async function smart(msg) {
+  const b64 = btoa(JSON.stringify(msg))
+  const url = `${INFO.rest}/cosmwasm/wasm/v1/contract/${contract()}/smart/${b64}`
+  log('QUERY ' + JSON.stringify(msg), url)
+  const r = await fetch(url)
+  const j = await r.json()
+  log(`response (HTTP ${r.status})`, j)
+  return j
+}
+async function q(msg) { return smart(msg) }
+
+async function whoAmI(role) {
+  const j = await smart({ who_am_i: { address: INFO.wallets[role] } })
+  const d = j.data
+  if (!d) return say(`<span class="bad">query failed</span>`)
+  if (d.did) $('did').value = d.did
+  say(d.verified
+    ? `<span class="ok">${role} VERIFIED</span>: ME ID ${d.did}, ${d.kyc_level}`
+    : `<span class="bad">${role} NOT VERIFIED</span>: ${d.did ? `ME ID ${d.did}, ${d.status}, ${d.kyc_level}` : 'no ME ID (' + d.error + ')'}`)
+}
+
+async function send(msg, funds, label) {
+  const role = $('signer').value
+  log(`EXEC as ${role}: ${label}`, { msg, funds })
+  say(`sending ${label} as ${role}...`)
+  const r = await fetch('/api/exec', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ role, msg, funds, label }) })
+  const rec = await r.json()
+  log('result', rec)
+  say(rec.ok
+    ? `<span class="ok">OK</span> ${label}: tx ${rec.hash} ${rec.attrs?.new_state ? '-> ' + rec.attrs.new_state : ''}`
+    : `<span class="bad">REJECTED</span> ${label}: ${rec.error}`)
+  if (rec.ok && rec.attrs?.deal_id) { $('dealId').value = rec.attrs.deal_id; showDeal() }
+  loadRuns()
+  return rec
+}
+
+function autoDeposit() {
+  const a = BigInt($('amount').value || '0'), b = BigInt($('bps').value || '0')
+  const n = a * b, d = n / 10000n + (n % 10000n ? 1n : 0n)
+  $('depFunds').value = d.toString()
+}
+['amount', 'bps'].forEach((id) => $(id).addEventListener('input', autoDeposit))
+
+async function createDeal() {
+  const msg = { create_deal: {
+    payee: INFO.wallets[$('payee').value],
+    amount: $('amount').value.trim(),
+    maturity: Math.floor(Date.now() / 1000) + Number($('matIn').value),
+    deposit_bps: Number($('bps').value),
+    memo_hash: $('memo').value.trim() || null,
+  } }
+  const f = $('depFunds').value.trim()
+  await send(msg, f && f !== '0' ? [{ denom: 'umec', amount: f }] : [], `create_deal ${$('signer').value} -> ${$('payee').value}`)
+}
+
+async function showDeal() {
+  const id = Number($('dealId').value)
+  const j = await smart({ deal: { id } })
+  const d = j.data
+  if (!d) { $('dealView').textContent = 'no such deal'; return null }
+  const t = (s) => new Date(s * 1000).toLocaleTimeString()
+  $('dealView').innerHTML = `deal ${d.id}: <b>${d.state}</b>, amount ${d.amount}, deposit ${d.deposit}, unsecured ${d.unsecured}; ` +
+    `accept by ${t(d.accept_by)}, maturity ${t(d.maturity)}, cutoff ${t(d.cutoff)}; payer ME ID ${d.payer_did}, payee ME ID ${d.payee_did}`
+  $('did').value = d.payer_did
+  return d
+}
+
+async function act(kind) {
+  const id = Number($('dealId').value)
+  if (!id) return say('<span class="bad">enter a deal id</span>')
+  let funds = []
+  const o = $('fundsOverride').value.trim()
+  if (o) funds = o === '0' ? [] : [{ denom: 'umec', amount: o }]
+  else if (kind === 'pay_deal' || kind === 'settle_default') {
+    const d = (await smart({ deal: { id } })).data
+    if (d) funds = [{ denom: 'umec', amount: kind === 'pay_deal' ? d.amount : d.unsecured }]
+  }
+  await send({ [kind]: { id } }, funds, `${kind} #${id}`)
+}
+
+async function loadRuns() {
+  const runs = await (await fetch('/api/runs')).json()
+  const rows = runs.slice().reverse().map((r) => {
+    const manual = r.source === 'testbench'
+    const good = manual || r.ok === (r.expect !== 'failure')
+    const tx = r.hash ? `<a href="${INFO.rest}/cosmos/tx/v1beta1/txs/${r.hash}" target="_blank">${r.hash.slice(0, 12)}...</a>` : ''
+    return `<tr><td>${r.at.slice(11, 19)}</td><td>${r.label}</td><td>${r.signer}</td><td class="${good ? 'ok' : 'bad'}">${r.ok ? 'success' : 'rejected'} ${manual ? '(manual)' : good ? '(as expected)' : '(UNEXPECTED)'}</td><td>${tx}</td><td>${r.ok ? (r.attrs?.new_state || '') : (r.error || '')}</td></tr>`
+  })
+  $('runs').innerHTML = '<tr><th>time (UTC)</th><th>step</th><th>signer</th><th>result</th><th>tx</th><th>state / reason</th></tr>' + rows.join('')
+}
+async function downloadRuns() {
+  const runs = await (await fetch('/api/runs')).json()
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ deployment: INFO.deployment, runs }, null, 2)], { type: 'application/json' }))
+  a.download = 'undertow-testnet-runs.json'
+  a.click()
+}
+
+;(async () => {
+  INFO = await (await fetch('/api/info')).json()
+  const d = INFO.deployment
+  $('info').innerHTML = `chain ${d.chain_id}, code id ${d.code_id}, contract <b>${d.contract}</b><br>` +
+    Object.entries(INFO.wallets).map(([k, v]) => `${k}: ${v}`).join('<br>')
+  autoDeposit()
+  loadRuns()
+})()
+</script>
+</body>
+</html>

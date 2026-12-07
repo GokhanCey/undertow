@@ -1,0 +1,22 @@
+{
+  "chain_id": "mechain_400-1",
+  "store_tx": "FD2FCF658B50066552120A277EB498D43FAED5E67AAF05AAF36D2EEFDA6D0448",
+  "code_id": 78,
+  "instantiate_tx": "D58DF5FFBBCEB069F64BE6B1F38C557B898DDDDB96C90817755CFC5E4C889258",
+  "contract": "me15qav6wgm79kg2sdpqr3gtuxu7hhnnehjg28al5cpjlgvmujf7l2sn0pnup",
+  "admin": "me1ttwy9gruu8jhf53vp27wwh0ymxl0hxm7vpjmkv",
+  "config": {
+    "admin": null,
+    "denom": "umec",
+    "default_deposit_bps": 1500,
+    "min_deposit_bps": 500,
+    "max_deposit_bps": 5000,
+    "exposure_limit": "15000000",
+    "min_amount": "1000000",
+    "accept_window_secs": 120,
+    "grace_secs": 120,
+    "min_maturity_secs": 180,
+    "max_maturity_secs": 2592000,
+    "min_kyc_level": 1
+  }
+}
